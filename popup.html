@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            width: 400px;
+            height: 300px;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .header {
+            background: linear-gradient(135deg, #4f81c7 0%, #3d6bb3 100%);
+            color: white;
+            padding: 15px;
+            margin: -20px -20px 20px -20px;
+            text-align: center;
+        }
+        .btn {
+            background: #4f81c7;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .btn:hover {
+            background: #3d6bb3;
+        }
+        .notice {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 12px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h3>Docebo Import Tool</h3>
+        <p style="margin: 5px 0 0 0; font-size: 12px;">Browser Extension</p>
+    </div>
+    
+    <div class="notice">
+        <strong>CORS Bypass:</strong> This extension can make API calls without browser CORS restrictions.
+    </div>
+    
+    <button class="btn" onclick="openFullTool()">Open Import Tool</button>
+    <button class="btn" onclick="window.open('https://github.com/avecchitmdx/tmdxclinicalfeedbackform', '_blank')">View on GitHub</button>
+    
+    <p style="font-size: 11px; color: #666; margin-top: 20px;">
+        This extension version bypasses CORS restrictions that prevent the web version from working with Docebo APIs.
+    </p>
+
+    <script>
+        function openFullTool() {
+            chrome.tabs.create({
+                url: chrome.runtime.getURL('importertool.html')
+            });
+        }
+    </script>
+</body>
+</html>

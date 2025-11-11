@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Universal Docebo Import Tool">
+    <title>Docebo Import Tool</title>
+    <style>
+        body {
+            font-family: Inter, system-ui, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #4f81c7 0%, #3d6bb3 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        .version-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        .nav {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .nav-link {
+            color: #4f81c7;
+            text-decoration: none;
+            margin-right: 20px;
+            font-weight: 500;
+        }
+        .nav-link:hover {
+            color: #3d6bb3;
+        }
+        .content {
+            padding: 40px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .section h2 {
+            color: #4f81c7;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        .btn {
+            background: #4f81c7;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+            min-width: 140px;
+            height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+        .btn:hover {
+            background: #3d6bb3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 129, 199, 0.3);
+        }
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(79, 129, 199, 0.3);
+        }
+        .btn.secondary {
+            background: #6c757d;
+        }
+        .btn.secondary:hover {
+            background: #545b62;
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+        .btn.success {
+            background: #28a745;
+        }
+        .btn.success:hover {
+            background: #218838;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+        .btn.danger {
+            background: #dc3545;
+        }
+        .btn.danger:hover {
+            background: #c82333;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .result-area {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .result-area.success {
+            background: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+        }
+        .result-area.error {
+            background: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+        .result-area.info {
+            background: #d1ecf1;
+            border-color: #bee5eb;
+            color: #0c5460;
+        }
+        .debug-log {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.4;
+        }
+        .debug-entry {
+            margin-bottom: 4px;
+            padding: 2px 0;
+        }
+        .debug-entry.success { color: #28a745; }
+        .debug-entry.error { color: #dc3545; }
+        .debug-entry.warning { color: #ffc107; }
+        .debug-entry.info { color: #17a2b8; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #4f81c7;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(79, 129, 199, 0.1);
+        }
+        .field-group {
+            margin-bottom: 15px;
+        }
+        .field-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 8px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+        .status-indicator {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-connected {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-disconnected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            font-size: 0.9rem;
+            border-top: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Docebo Import Tool</h1>
+            <p>Universal CSV-based bulk operations for Docebo Learning Management System</p>
+            <p style="font-size: 0.9rem; opacity: 0.9;">Browser Extension Version - CORS Bypass Enabled</p>
+            <div class="version-badge">
+                <span style="opacity: 0.8;">Version</span> <strong>v1.2.0</strong> • <span style="opacity: 0.8;">Build</span> <strong id="buildTimestamp">Loading...</strong>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="section" style="background: #d4edda; border: 1px solid #c3e6cb; border-radius: 8px;">
+                <h2 style="color: #155724; margin-bottom: 15px;">✅ Browser Extension - CORS Bypass Enabled</h2>
+                <div style="color: #155724; line-height: 1.6;">
+                    <p><strong>This browser extension version bypasses CORS restrictions!</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>Direct API Access:</strong> Makes API calls without browser security restrictions</li>
+                        <li><strong>Full Functionality:</strong> All features work as intended</li>
+                        <li><strong>Secure:</strong> Extension permissions allow trusted API access</li>
+                    </ul>
+                    <p><strong>Installation:</strong> Load this extension folder in Chrome Developer Mode to enable CORS bypass functionality.</p>
+                </div>
+            </div>
+
+            <div class="section" style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px;">
+                <h2 style="color: #856404; margin-bottom: 15px;">⚠️ API and SSO Configuration</h2>
+                <div style="color: #856404; line-height: 1.6;">
+                    <p><strong>Before using this tool, you must create an OAuth2 app in your Docebo instance:</strong></p>
+                    <ol style="margin-left: 20px;">
+                        <li>Go to your Docebo Admin → <strong>"API and SSO"</strong> settings</li>
+                        <li>Create a new OAuth2 application</li>
+                        <li>Fill out the <strong>App name</strong> and <strong>App description</strong> for your records</li>
+                        <li><strong>Client ID</strong> can be anything (you'll enter this below)</li>
+                        <li><strong>Do not touch Client secret</strong></li>
+                        <li>Use the <strong>URL for your Docebo instance</strong> as the redirect URI (e.g., yourdocebo.docebosaas.com)</li>
+                        <li>Enable <strong>advanced settings</strong> and select <strong>"Resource owner password credentials"</strong></li>
+                    </ol>
+                    <p><strong>Note:</strong> You'll need admin privileges in Docebo to create OAuth2 applications.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Configuration</h2>
+                <div class="field-group">
+                    <label for="doceboUrl">Docebo Instance URL</label>
+                    <input type="url" id="doceboUrl" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" placeholder="https://yourcompany.docebosaas.com">
+                    <small style="color: #666; margin-top: 5px; display: block;">Enter your Docebo domain (e.g., https://yourcompany.docebosaas.com)</small>
+                </div>
+                <div class="field-group">
+                    <label for="clientId">OAuth Client ID</label>
+                    <input type="text" id="clientId" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" placeholder="Enter the Client ID from your OAuth2 app">
+                    <small style="color: #666; margin-top: 5px; display: block;">Enter the Client ID you created in your Docebo OAuth2 app settings</small>
+                </div>
+                <div class="field-group">
+                    <label for="clientSecret">OAuth Client Secret</label>
+                    <input type="password" id="clientSecret" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" placeholder="Leave empty if not required">
+                    <small style="color: #666; margin-top: 5px; display: block;">Some Docebo instances require a client secret - leave empty if not needed</small>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Authentication</h2>
+                <div class="field-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" placeholder="Enter Docebo username">
+                </div>
+                <div class="field-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" placeholder="Enter Docebo password">
+                </div>
+                <div style="margin-top: 20px;">
+                    <button class="btn" onclick="testConnection()">Test Connection</button>
+                    <p style="margin-top: 10px; color: #666; font-size: 14px;">Click to verify your credentials work with the Docebo API</p>
+                </div>
+                <div style="margin-top: 15px;">
+                    <p>Status: <span id="connectionStatus" class="status-indicator status-disconnected">Not Connected</span></p>
+                    <div id="apiResult" class="result-area" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>API Endpoint</h2>
+                <div class="field-group">
+                    <label for="apiEndpoint">Select API Endpoint</label>
+                    <select id="apiEndpoint" onchange="generateFieldCheckboxes()" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">-- Select an API endpoint --</option>
+                        <option value="/learn/v1/enrollments">POST /learn/v1/enrollments - Create Enrollments</option>
+                        <option value="/learn/v1/enrollments?method=PUT">PUT /learn/v1/enrollments - Update Enrollments</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Select Fields</h2>
+                <p>Choose which fields to include in your CSV template:</p>
+                <div id="fieldCheckboxes" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 15px; border-radius: 4px; background: white;"></div>
+                
+                <div style="margin-top: 15px; padding: 12px; background: #e8f4f8; border-radius: 6px; border: 1px solid #4a90c2;">
+                    <label style="display: flex; align-items: flex-start; cursor: pointer;">
+                        <input type="checkbox" id="includeUserLookup" style="margin-right: 10px; margin-top: 2px; flex-shrink: 0;">
+                        <div>
+                            <strong style="color: #2c5aa0;">Include "userlookup" column for email-to-user-ID resolution</strong>
+                            <div style="color: #5a7a95; margin-top: 4px; font-size: 0.9rem;">This adds a column where you can enter email addresses that will be automatically converted to user IDs</div>
+                        </div>
+                    </label>
+                </div>
+                
+                <div style="margin-top: 15px; display: flex; flex-wrap: wrap; gap: 5px;">
+                    <button class="btn success" onclick="generateTemplate()">Generate CSV Template</button>
+                    <button class="btn secondary" onclick="selectAllFields()">Select All</button>
+                    <button class="btn secondary" onclick="clearAllFields()">Clear All</button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>CSV Template</h2>
+                <div id="templateResult" class="result-area" style="display: none;"></div>
+            </div>
+
+            <div class="section">
+                <h2>Upload CSV</h2>
+                <div class="field-group">
+                    <label for="csvUpload">Select CSV File</label>
+                    <input type="file" id="csvUpload" accept=".csv" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" onchange="handleCsvUpload(event)">
+                </div>
+                <div style="margin-top: 15px;">
+                    <div style="display: inline-block; margin-right: 15px;">
+                        <button class="btn danger" onclick="executeApiCalls()">Execute API Calls</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>Debug Log</h2>
+                <div style="margin-bottom: 10px;">
+                    <button class="btn secondary" onclick="clearDebugLog()">Clear Log</button>
+                    <button class="btn secondary" onclick="downloadDebugLog()">Download Log</button>
+                </div>
+                <div id="debugLog" class="debug-log"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Universal Docebo Import Tool</strong></p>
+            <p id="versionInfo">Loading version info...</p>
+        </div>
+    </div>
+
+    <script>
+        // Global configuration
+        const config = {
+            apiEndpoint: '',
+            accessToken: '',
+            debugLog: []
+        };
+
+        // Global variables
+        let csvData = [];
+
+        // Initialize build timestamp
+        document.addEventListener('DOMContentLoaded', function() {
+            const buildDate = new Date();
+            document.getElementById('buildTimestamp').textContent = buildDate.toLocaleDateString() + ' ' + buildDate.toLocaleTimeString();
+            
+            const versionInfo = document.getElementById('versionInfo');
+            versionInfo.textContent = 'v1.2.0 - ' + buildDate.toISOString().slice(0, 19).replace('T', ' ');
+        });
+
+        function addDebugLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = `[${timestamp}] ${type.toUpperCase()}: ${message}`;
+            config.debugLog.push({ timestamp, message, type });
+            
+            const debugLogElement = document.getElementById('debugLog');
+            const entryElement = document.createElement('div');
+            entryElement.className = `debug-entry ${type}`;
+            entryElement.textContent = entry;
+            debugLogElement.appendChild(entryElement);
+            debugLogElement.scrollTop = debugLogElement.scrollHeight;
+        }
+
+        function clearDebugLog() {
+            config.debugLog = [];
+            document.getElementById('debugLog').innerHTML = '';
+            addDebugLog('Debug log cleared', 'info');
+        }
+
+        function downloadDebugLog() {
+            if (config.debugLog.length === 0) {
+                showResult('No debug log to download', 'error');
+                return;
+            }
+            
+            const logContent = config.debugLog.map(entry => `[${entry.timestamp}] ${entry.type.toUpperCase()}: ${entry.message}`).join('\\n');
+            const blob = new Blob([logContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `docebo-import-log-${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function updateConnectionStatus(message, isSuccess = false) {
+            const statusElement = document.getElementById('connectionStatus');
+            statusElement.textContent = message;
+            statusElement.className = `status-indicator ${isSuccess ? 'status-connected' : 'status-disconnected'}`;
+            statusElement.style.color = isSuccess ? '#2e7d2e' : '#666';
+        }
+
+        function showResult(message, type = 'info') {
+            const resultDiv = document.getElementById('apiResult');
+            resultDiv.textContent = message;
+            resultDiv.className = `result-area ${type}`;
+            resultDiv.style.display = 'block';
+            if (type === 'success') {
+                setTimeout(() => {
+                    resultDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        async function testConnection() {
+            const doceboUrl = document.getElementById('doceboUrl').value.trim();
+            const clientId = document.getElementById('clientId').value.trim();
+            const clientSecret = document.getElementById('clientSecret').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!doceboUrl || !clientId || !username || !password) {
+                showResult('Please enter Docebo URL, Client ID, username and password', 'error');
+                return;
+            }
+
+            // Clean up the URL
+            let cleanUrl = doceboUrl.replace(/\/+$/, ''); // Remove trailing slashes
+            if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+                cleanUrl = 'https://' + cleanUrl;
+            }
+            config.apiEndpoint = cleanUrl;
+
+            addDebugLog(`Testing connection to: ${config.apiEndpoint}`, 'info');
+            addDebugLog(`Using client ID: ${clientId}`, 'info');
+            addDebugLog(`Using username: ${username}`, 'info');
+            if (clientSecret) {
+                addDebugLog('Client secret provided', 'info');
+            } else {
+                addDebugLog('No client secret provided', 'info');
+            }
+
+            try {
+                // Step 1: Get OAuth token
+                addDebugLog('Step 1: Requesting OAuth token...', 'info');
+                
+                const tokenParams = new URLSearchParams({
+                    'client_id': clientId,
+                    'grant_type': 'password',
+                    'scope': 'api',
+                    'username': username,
+                    'password': password
+                });
+
+                // Add client secret if provided
+                if (clientSecret) {
+                    tokenParams.append('client_secret', clientSecret);
+                }
+
+                const tokenResponse = await fetch(`${config.apiEndpoint}/oauth2/token`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'Accept': 'application/json'
+                    },
+                    body: tokenParams
+                });
+
+                addDebugLog(`OAuth response status: ${tokenResponse.status} ${tokenResponse.statusText}`, tokenResponse.ok ? 'success' : 'error');
+
+                if (!tokenResponse.ok) {
+                    const errorText = await tokenResponse.text();
+                    throw new Error(`OAuth authentication failed (${tokenResponse.status}): ${errorText}`);
+                }
+
+                const tokenData = await tokenResponse.json();
+                addDebugLog(`OAuth token acquired successfully. Token type: ${tokenData.token_type}`, 'success');
+                config.accessToken = tokenData.access_token;
+
+                // Step 2: Test API access
+                addDebugLog('Step 2: Testing API access with acquired token...', 'info');
+                const testResponse = await fetch(`${config.apiEndpoint}/learn/v1/users?page_size=1`, {
+                    headers: {
+                        'Authorization': `Bearer ${config.accessToken}`,
+                        'Accept': 'application/json'
+                    }
+                });
+
+                addDebugLog(`API test response status: ${testResponse.status} ${testResponse.statusText}`, testResponse.ok ? 'success' : 'error');
+
+                if (!testResponse.ok) {
+                    const errorText = await testResponse.text();
+                    throw new Error(`API test failed (${testResponse.status}): ${errorText}`);
+                }
+
+                const testData = await testResponse.json();
+                addDebugLog(`API test successful. Users found: ${testData.data?.length || 0}`, 'success');
+
+                updateConnectionStatus('Connected successfully', true);
+
+                showResult(`Connection test successful!\\n` +
+                          `Token acquired successfully\\n` +
+                          `API endpoint: ${config.apiEndpoint}\\n` +
+                          `Ready for operations!`, 'success');
+
+            } catch (error) {
+                addDebugLog(`Connection test failed: ${error.message}`, 'error');
+                updateConnectionStatus('Connection failed', false);
+                showResult(`Connection test failed:\\n${error.message}\\n\\nPlease check your credentials.`, 'error');
+            }
+        }
+
+        // API endpoint schemas - defines available fields for each endpoint
+        const apiSchemas = {
+            '/learn/v1/enrollments': {
+                description: 'Create new enrollments',
+                method: 'POST',
+                fields: {
+                    'user_id': { type: 'integer', required: true, description: 'User ID to enroll' },
+                    'course_ids': { type: 'array', required: true, description: 'Array of course IDs' },
+                    'date_inscr': { type: 'string', required: false, description: 'Enrollment date' },
+                    'date_complete': { type: 'string', required: false, description: 'Date of completion' },
+                    'date_begin_validity': { type: 'string', required: false, description: 'Validity start date' },
+                    'date_expire_validity': { type: 'string', required: false, description: 'Validity end date' },
+                    'enrolled_at': { type: 'string', required: false, description: 'Enrolled at date' },
+                    'level': { type: 'integer', required: false, description: 'Course level' },
+                    'status': { type: 'integer', required: false, description: 'Enrollment status (0=subscribed, 1=in_progress, 2=completed, 3=suspended)' },
+                    'score': { type: 'number', required: false, description: 'Course score' }
+                }
+            },
+            '/learn/v1/enrollments?method=PUT': {
+                description: 'Update existing enrollments',
+                method: 'PUT',
+                fields: {
+                    'user_ids': { type: 'array', required: true, description: 'Array of user IDs' },
+                    'course_ids': { type: 'array', required: true, description: 'Array of course IDs' },
+                    'date_inscr': { type: 'string', required: false, description: 'Enrollment date' },
+                    'date_complete': { type: 'string', required: false, description: 'Date of completion' },
+                    'date_begin_validity': { type: 'string', required: false, description: 'Validity start date' },
+                    'date_expire_validity': { type: 'string', required: false, description: 'Validity end date' },
+                    'enrolled_at': { type: 'string', required: false, description: 'Enrolled at date' },
+                    'level': { type: 'integer', required: false, description: 'Course level' },
+                    'status': { type: 'integer', required: false, description: 'Enrollment status (0=subscribed, 1=in_progress, 2=completed, 3=suspended)' },
+                    'score': { type: 'number', required: false, description: 'Course score' }
+                }
+            }
+        };
+
+        function generateFieldCheckboxes() {
+            const selectedEndpoint = document.getElementById('apiEndpoint').value;
+            const container = document.getElementById('fieldCheckboxes');
+            
+            if (!selectedEndpoint || !apiSchemas[selectedEndpoint]) {
+                container.innerHTML = '<p style="color: #666;">Please select an API endpoint first.</p>';
+                return;
+            }
+
+            const schema = apiSchemas[selectedEndpoint];
+            const fields = schema.fields;
+
+            let html = `<div style="margin-bottom: 15px; padding: 10px; background: #e3f2fd; border-radius: 4px;">
+                <strong>${schema.description}</strong><br>
+                <small style="color: #666;">HTTP Method: ${schema.method}</small>
+            </div>`;
+
+            // Auto-select required fields
+            const requiredFields = Object.keys(fields).filter(field => fields[field].required);
+            
+            for (const [fieldName, fieldInfo] of Object.entries(fields)) {
+                const isRequired = fieldInfo.required;
+                const isChecked = isRequired ? 'checked' : '';
+                html += `
+                    <div class="checkbox-item">
+                        <input type="checkbox" value="${fieldName}" style="margin-right: 10px; margin-top: 2px;" onchange="updateSelectedFields()" ${isChecked}>
+                        <div>
+                            <strong>${fieldName}</strong>
+                            ${isRequired ? '<span style="color: #dc3545; font-size: 12px;">(Required)</span>' : ''}
+                            <br>
+                            <small style="color: #666;">${fieldInfo.description} | Type: ${fieldInfo.type}</small>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function updateSelectedFields() {
+            // This function can be used to update UI or validation based on selected fields
+            const checkboxes = document.querySelectorAll('#fieldCheckboxes input[type="checkbox"]');
+            const selectedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+            // Could add UI feedback here if needed
+        }
+
+        function selectAllFields() {
+            const checkboxes = document.querySelectorAll('#fieldCheckboxes input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = true);
+            updateSelectedFields();
+        }
+
+        function clearAllFields() {
+            const checkboxes = document.querySelectorAll('#fieldCheckboxes input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = false);
+            updateSelectedFields();
+        }
+
+        function generateTemplate() {
+            const selectedEndpoint = document.getElementById('apiEndpoint').value;
+            if (!selectedEndpoint) {
+                showResult('Please select an API endpoint first', 'error');
+                return;
+            }
+
+            const checkboxes = document.querySelectorAll('#fieldCheckboxes input[type="checkbox"]:checked');
+            const selectedFields = Array.from(checkboxes).map(cb => cb.value);
+
+            if (selectedFields.length === 0) {
+                showResult('Please select at least one field', 'error');
+                return;
+            }
+
+            showResult(`Template ready with ${selectedFields.length} fields: ${selectedFields.join(', ')}`, 'success');
+
+            // Generate and download CSV template
+            const includeUserLookup = document.getElementById('includeUserLookup').checked;
+            
+            let headers = [...selectedFields];
+            if (includeUserLookup) {
+                headers.unshift('userlookup');
+            }
+
+            const csvContent = headers.join(',') + '\\n';
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${selectedEndpoint.replace(/\\//g, '_')}_template.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showResult(`Downloaded: ${selectedEndpoint.replace(/\\//g, '_')}_template.csv`, 'success');
+
+            // Show template in result area
+            const templateDiv = document.getElementById('templateResult');
+            templateDiv.textContent = `CSV Template Headers:\\n${csvContent}`;
+            templateDiv.className = 'result-area info';
+            templateDiv.style.display = 'block';
+        }
+
+        function parseCsvData(csvText) {
+            const lines = [];
+            let currentLine = '';
+            let insideQuotes = false;
+            
+            for (let i = 0; i < csvText.length; i++) {
+                const char = csvText[i];
+                const nextChar = csvText[i + 1];
+                
+                if (char === '"') {
+                    if (insideQuotes && nextChar === '"') {
+                        // Handle escaped quotes
+                        currentLine += '"';
+                        i++; // Skip next quote
+                    } else {
+                        // Toggle quote state
+                        insideQuotes = !insideQuotes;
+                    }
+                } else if (char === '\\n' && !insideQuotes) {
+                    // End of line
+                    if (currentLine.trim()) {
+                        lines.push(currentLine.trim());
+                    }
+                    currentLine = '';
+                } else {
+                    currentLine += char;
+                }
+            }
+            
+            // Add final line if it exists
+            if (currentLine.trim()) {
+                lines.push(currentLine.trim());
+            }
+            
+            // Parse each line into fields
+            return lines.map(line => {
+                const fields = [];
+                let currentField = '';
+                let insideQuotes = false;
+                
+                for (let i = 0; i < line.length; i++) {
+                    const char = line[i];
+                    const nextChar = line[i + 1];
+                    
+                    if (char === '"') {
+                        if (insideQuotes && nextChar === '"') {
+                            // Handle escaped quotes
+                            currentField += '"';
+                            i++; // Skip next quote
+                        } else {
+                            // Toggle quote state
+                            insideQuotes = !insideQuotes;
+                        }
+                    } else if (char === ',' && !insideQuotes) {
+                        // End of field
+                        fields.push(currentField.trim());
+                        currentField = '';
+                    } else {
+                        currentField += char;
+                    }
+                }
+                
+                // Add final field
+                fields.push(currentField.trim());
+                return fields;
+            });
+        }
+
+        function handleCsvUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csvText = e.target.result;
+                    addDebugLog(`Reading CSV file: ${file.name} (${file.size} bytes)`, 'info');
+                    
+                    const parsedLines = parseCsvData(csvText);
+                    
+                    if (parsedLines.length < 2) {
+                        showResult('CSV must have header and at least one data row', 'error');
+                        return;
+                    }
+
+                    const headers = parsedLines[0];
+                    const dataRows = parsedLines.slice(1);
+
+                    addDebugLog(`CSV parsed successfully. Headers: ${headers.join(', ')}`, 'info');
+                    addDebugLog(`Data rows found: ${dataRows.length}`, 'info');
+
+                    // Convert to objects
+                    csvData = dataRows.map(row => {
+                        const obj = {};
+                        headers.forEach((header, index) => {
+                            obj[header] = row[index] || '';
+                        });
+                        return obj;
+                    });
+
+                    showResult(`CSV loaded: ${csvData.length} records with fields: ${headers.join(', ')}`, 'success');
+
+                    // Check if userlookup column exists and resolve emails
+                    if (headers.includes('userlookup')) {
+                        addDebugLog('Userlookup column found, will resolve emails to user IDs during execution', 'info');
+                    }
+
+                } catch (error) {
+                    addDebugLog(`CSV parsing error: ${error.message}`, 'error');
+                    showResult(`Error parsing CSV: ${error.message}`, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        async function resolveEmailsToUserIds() {
+            if (!csvData.length) return;
+
+            addDebugLog('Starting email to user ID resolution...', 'info');
+            
+            const emailsToResolve = csvData
+                .filter(row => row.userlookup && row.userlookup.trim())
+                .map(row => row.userlookup.trim().toLowerCase())
+                .filter((email, index, self) => self.indexOf(email) === index); // Remove duplicates
+
+            if (emailsToResolve.length === 0) {
+                addDebugLog('No emails found in userlookup column to resolve', 'warning');
+                return;
+            }
+
+            addDebugLog(`Found ${emailsToResolve.length} unique emails to resolve`, 'info');
+
+            const emailToUserIdMap = new Map();
+            let resolvedCount = 0;
+            let notFoundCount = 0;
+
+            for (const email of emailsToResolve) {
+                try {
+                    addDebugLog(`Searching for user: ${email}`, 'info');
+                    
+                    const response = await fetch(`${config.apiEndpoint}/learn/v1/users?search_text=${encodeURIComponent(email)}&page_size=100`, {
+                        headers: {
+                            'Authorization': `Bearer ${config.accessToken}`,
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        const users = data.data || [];
+                        
+                        // Look for exact email match
+                        const matchedUser = users.find(user => 
+                            user.email && user.email.toLowerCase() === email.toLowerCase()
+                        );
+                        
+                        if (matchedUser) {
+                            const userId = matchedUser.id || matchedUser.user_id;
+                            emailToUserIdMap.set(email, userId);
+                            resolvedCount++;
+                            addDebugLog(`Exact match found: ${email} -> user ID ${userId}`, 'success');
+                        } else {
+                            notFoundCount++;
+                            addDebugLog(`No exact match found for: ${email}`, 'warning');
+                        }
+                    } else {
+                        notFoundCount++;
+                        addDebugLog(`API error searching for ${email}: ${response.status}`, 'error');
+                    }
+                } catch (error) {
+                    notFoundCount++;
+                    addDebugLog(`Exception searching for ${email}: ${error.message}`, 'error');
+                }
+            }
+
+            // Update CSV data with resolved user IDs
+            csvData.forEach(row => {
+                if (row.userlookup && row.userlookup.trim()) {
+                    const email = row.userlookup.trim().toLowerCase();
+                    const userId = emailToUserIdMap.get(email);
+                    if (userId) {
+                        row.user_id = userId;
+                        addDebugLog(`Row updated: ${email} -> user_id = ${userId}`, 'info');
+                    }
+                }
+            });
+
+            let summaryMsg = `Email Resolution Complete!\\nResolved: ${resolvedCount}\\nNot Found: ${notFoundCount}`;
+            addDebugLog(summaryMsg.replace(/\\n/g, ' '), 'info');
+        }
+
+        async function executeApiCalls() {
+            const selectedEndpoint = document.getElementById('apiEndpoint').value;
+            
+            if (!selectedEndpoint) {
+                showResult('Please select an API endpoint first', 'error');
+                return;
+            }
+
+            if (!config.accessToken) {
+                showResult('Please test connection first to get authentication token', 'error');
+                return;
+            }
+
+            if (!csvData.length) {
+                showResult('Please upload a CSV file first', 'error');
+                return;
+            }
+
+            // Clear previous results
+            document.getElementById('apiResult').style.display = 'none';
+
+            try {
+                // Step 1: Resolve emails to user IDs if userlookup column exists
+                const hasUserLookup = csvData.some(row => row.hasOwnProperty('userlookup'));
+                if (hasUserLookup) {
+                    await resolveEmailsToUserIds();
+                }
+
+                // Step 2: Execute API calls
+                addDebugLog(`Starting API calls for ${csvData.length} records to endpoint: ${selectedEndpoint}`, 'info');
+                
+                // Show selected fields for debugging
+                const selectedFields = Object.keys(csvData[0] || {}).filter(key => key !== 'userlookup');
+                addDebugLog(`Selected fields: ${selectedFields.join(', ')}`, 'info');
+
+                const endpointSchema = apiSchemas[selectedEndpoint];
+                let successCount = 0;
+                let errorCount = 0;
+                const errors = [];
+                const successfulRecords = [];
+
+                for (let i = 0; i < csvData.length; i++) {
+                    const row = csvData[i];
+                    
+                    try {
+                        addDebugLog(`Row ${i + 1}: Raw CSV data: ${JSON.stringify(row)}`, 'info');
+                        
+                        // Build API payload
+                        const payload = { ...row };
+                        delete payload.userlookup; // Remove the lookup column
+
+                        // Convert course_ids to array if it's a string
+                        if (payload.course_ids && typeof payload.course_ids === 'string') {
+                            addDebugLog(`Row ${i + 1}: Converting course_ids from string: "${payload.course_ids}"`, 'info');
+                            payload.course_ids = payload.course_ids.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id));
+                            addDebugLog(`Row ${i + 1}: Converted course_ids to array: [${payload.course_ids}]`, 'info');
+                        }
+
+                        // Convert status to integer if provided
+                        if (payload.status && typeof payload.status === 'string') {
+                            const statusInt = parseInt(payload.status);
+                            if (!isNaN(statusInt)) {
+                                payload.status = statusInt;
+                            } else {
+                                addDebugLog(`Row ${i + 1}: Invalid status value "${payload.status}", removing from payload`, 'warning');
+                                delete payload.status;
+                            }
+                        }
+                        
+                        // Clean up date fields - ensure proper format or convert to ISO format
+                        ['date_complete', 'date_first_access', 'date_last_access', 'date_inscr', 'date_begin_validity', 'date_expire_validity', 'enrolled_at'].forEach(dateField => {
+                            if (payload[dateField] && typeof payload[dateField] === 'string') {
+                                // Remove any quotes or invalid characters
+                                let cleanDate = payload[dateField].trim().replace(/['"]/g, '');
+                                
+                                // Check if it's already in ISO format (YYYY-MM-DD HH:mm:ss or YYYY-MM-DD)
+                                const isoRegex = /^\d{4}-\d{2}-\d{2}(\s\d{2}:\d{2}:\d{2})?$/;
+                                
+                                if (isoRegex.test(cleanDate)) {
+                                    payload[dateField] = cleanDate;
+                                } else {
+                                    // Try to parse and convert common date formats
+                                    let parsedDate = null;
+                                    
+                                    // Try MM/DD/YYYY H:MM format first
+                                    const mmddyyyyTime = cleanDate.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})$/);
+                                    if (mmddyyyyTime) {
+                                        const [_, month, day, year, hour, minute] = mmddyyyyTime;
+                                        const isoDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')} ${hour.padStart(2, '0')}:${minute}:00`;
+                                        parsedDate = new Date(isoDate);
+                                        if (!isNaN(parsedDate.getTime())) {
+                                            payload[dateField] = isoDate;
+                                            addDebugLog(`Row ${i + 1}: Converted date "${cleanDate}" to ISO format "${isoDate}" for ${dateField}`, 'info');
+                                        }
+                                    }
+                                    // Try MM/DD/YYYY format
+                                    else if (cleanDate.match(/^\d{1,2}\/\d{1,2}\/\d{4}$/)) {
+                                        const mmddyyyy = cleanDate.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+                                        if (mmddyyyy) {
+                                            const [_, month, day, year] = mmddyyyy;
+                                            const isoDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+                                            parsedDate = new Date(isoDate);
+                                            if (!isNaN(parsedDate.getTime())) {
+                                                payload[dateField] = isoDate;
+                                                addDebugLog(`Row ${i + 1}: Converted date "${cleanDate}" to ISO format "${isoDate}" for ${dateField}`, 'info');
+                                            }
+                                        }
+                                    }
+                                    
+                                    // If no conversion worked, try to parse as-is and warn if invalid
+                                    if (!parsedDate || isNaN(parsedDate.getTime())) {
+                                        const attemptParse = new Date(cleanDate);
+                                        if (!isNaN(attemptParse.getTime())) {
+                                            // Convert to ISO format
+                                            const isoDate = attemptParse.toISOString().slice(0, 19).replace('T', ' ');
+                                            payload[dateField] = isoDate;
+                                            addDebugLog(`Row ${i + 1}: Parsed and converted date "${cleanDate}" to ISO format "${isoDate}" for ${dateField}`, 'info');
+                                        } else {
+                                            addDebugLog(`Row ${i + 1}: Invalid date format "${payload[dateField]}" for ${dateField}, removing from payload`, 'warning');
+                                            delete payload[dateField];
+                                        }
+                                    }
+                                }
+                            }
+                        });
+
+                        // Convert user_ids based on endpoint type
+                        if (payload.user_id && !payload.user_ids) {
+                            if (selectedEndpoint.includes('PUT')) {
+                                payload.user_ids = [payload.user_id]; // Keep as string array
+                                delete payload.user_id;
+                            } else {
+                                payload.user_id = String(payload.user_id);
+                            }
+                        } else if (payload.user_ids && typeof payload.user_ids === 'string') {
+                            const userIdArray = payload.user_ids.split(',').map(id => String(id.trim()));
+                            if (selectedEndpoint.includes('PUT')) {
+                                payload.user_ids = userIdArray;
+                            } else {
+                                payload.user_id = userIdArray[0];
+                                delete payload.user_ids;
+                            }
+                        }
+
+                        // Validate course_ids is not empty for enrollments
+                        if ((selectedEndpoint.includes('enrollments')) && (!payload.course_ids || payload.course_ids.length === 0)) {
+                            throw new Error('course_ids cannot be empty for enrollment operations. Please ensure your CSV has valid course IDs in the course_ids column.');
+                        }
+
+                        // Convert boolean fields
+                        ['active', 'waiting', 'subscribe_method'].forEach(boolField => {
+                            if (payload[boolField] && typeof payload[boolField] === 'string') {
+                                const lowerVal = payload[boolField].toLowerCase();
+                                if (['true', '1', 'yes', 'on'].includes(lowerVal)) {
+                                    payload[boolField] = true;
+                                } else if (['false', '0', 'no', 'off'].includes(lowerVal)) {
+                                    payload[boolField] = false;
+                                } else {
+                                    delete payload[boolField];
+                                }
+                            }
+                        });
+
+                        // Final validation - remove empty or undefined fields
+                        Object.keys(payload).forEach(key => {
+                            if (payload[key] === '' || payload[key] === undefined || payload[key] === null) {
+                                delete payload[key];
+                            }
+                        });
+                        
+                        // Special validation for PUT enrollments
+                        if (selectedEndpoint.includes('/learn/v1/enrollments') && selectedEndpoint.includes('PUT')) {
+                            if (!payload.user_ids || payload.user_ids.length === 0) {
+                                throw new Error('user_ids is required for PUT enrollment updates');
+                            }
+                            if (!payload.course_ids || payload.course_ids.length === 0) {
+                                throw new Error('course_ids is required for PUT enrollment updates');
+                            }
+                            addDebugLog(`Row ${i + 1}: PUT validation passed - user_ids: ${payload.user_ids}, course_ids: ${payload.course_ids}`, 'info');
+                            
+                            // Note: PUT enrollment updates can only update EXISTING enrollments
+                            if (payload.course_ids.length > 1) {
+                                addDebugLog(`Row ${i + 1}: Note - Updating multiple courses (${payload.course_ids.join(', ')}). User must be enrolled in ALL courses for this to succeed.`, 'warning');
+                            }
+                        }
+
+                        addDebugLog(`Row ${i + 1}: Sending payload: ${JSON.stringify(payload)}`, 'info');
+
+                        const httpMethod = endpointSchema.method || 'POST';
+                        const cleanEndpoint = selectedEndpoint.split('?')[0]; // Remove query parameters for actual API call
+                        addDebugLog(`Row ${i + 1}: Using HTTP method: ${httpMethod} to ${cleanEndpoint}`, 'info');
+
+                        const response = await fetch(`${config.apiEndpoint}${cleanEndpoint}`, {
+                            method: httpMethod,
+                            headers: {
+                                'Authorization': `Bearer ${config.accessToken}`,
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (response.ok) {
+                            successCount++;
+                            const responseData = await response.json();
+                            addDebugLog(`Row ${i + 1}: SUCCESS (${response.status}) - Response: ${JSON.stringify(responseData)}`, 'success');
+                            
+                            // For PUT enrollments, show detailed response breakdown
+                            if (selectedEndpoint.includes('/learn/v1/enrollments') && selectedEndpoint.includes('PUT')) {
+                                const data = responseData.data || {};
+                                addDebugLog(`Row ${i + 1}: Updated: ${data.updated?.length || 0}, Not Updated: ${data.not_updated?.length || 0}, Invalid: ${data.invalid_enrollments?.length || 0}`, 'info');
+                            }
+                            
+                            successfulRecords.push({ row: i + 1, data: payload, response: responseData });
+                        } else {
+                            errorCount++;
+                            const errorText = await response.text();
+                            let errorMsg = `Row ${i + 1}: ERROR (${response.status}) - ${errorText}`;
+                            
+                            // Provide helpful context for common PUT enrollment errors
+                            if (selectedEndpoint.includes('/learn/v1/enrollments') && selectedEndpoint.includes('PUT')) {
+                                if (errorText.includes('No one of provided users is assigned to provided courses')) {
+                                    errorMsg += `\\nHINT: User ${payload.user_ids?.[0] || 'N/A'} is not enrolled in ALL the specified courses (${payload.course_ids?.join(', ') || 'N/A'}). PUT can only update existing enrollments.`;
+                                }
+                            }
+                            
+                            addDebugLog(errorMsg, 'error');
+                            errors.push(errorMsg);
+                        }
+                    } catch (error) {
+                        errorCount++;
+                        const errorMsg = `Row ${i + 1}: EXCEPTION - ${error.message}`;
+                        addDebugLog(errorMsg, 'error');
+                        errors.push(errorMsg);
+                    }
+
+                    // Show progress
+                    if ((i + 1) % 10 === 0 || i === csvData.length - 1) {
+                        showResult(`Progress: ${i + 1}/${csvData.length} processed...`, 'info');
+                        await new Promise(resolve => setTimeout(resolve, 100)); // Brief pause
+                    }
+                }
+
+                const finalResult = `API calls completed!\\n` +
+                                  `Success: ${successCount}\\n` +
+                                  `Errors: ${errorCount}\\n\\n` +
+                                  (errors.length > 0 ? `First few errors:\\n${errors.slice(0, 5).join('\\n')}` : '');
+
+                addDebugLog(`FINAL SUMMARY: ${successCount} successful, ${errorCount} failed`, successCount > 0 ? 'success' : 'error');
+                
+                // Show final summary with detailed breakdown
+                const summaryHtml = `
+                <div style="padding: 20px; background: white; border-radius: 8px; margin-top: 20px;">
+                <h4>Import Summary</h4>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                    <div style="text-align: center; padding: 15px; background: ${successCount > 0 ? '#d4edda' : '#f8f9fa'}; border-radius: 6px;">
+                        <div style="font-size: 2rem; font-weight: bold; color: ${successCount > 0 ? '#28a745' : '#6c757d'};">${successCount}</div>
+                        <div style="color: #666;">Successful</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: ${errorCount > 0 ? '#f8d7da' : '#f8f9fa'}; border-radius: 6px;">
+                        <div style="font-size: 2rem; font-weight: bold; color: ${errorCount > 0 ? '#dc3545' : '#6c757d'};">${errorCount}</div>
+                        <div style="color: #666;">Failed</div>
+                    </div>
+                    <div style="text-align: center; padding: 15px; background: #e3f2fd; border-radius: 6px;">
+                        <strong>Total: ${csvData.length}</strong>
+                        <div style="color: #666;">Records Processed</div>
+                    </div>
+                </div>
+                </div>
+                `;
+
+                document.getElementById('apiResult').innerHTML = summaryHtml;
+                document.getElementById('apiResult').className = 'result-area';
+                document.getElementById('apiResult').style.display = 'block';
+
+                showResult(finalResult, successCount > 0 ? 'success' : 'error');
+
+            } catch (error) {
+                addDebugLog(`Execution failed: ${error.message}`, 'error');
+                showResult(`Execution failed: ${error.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

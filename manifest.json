@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Docebo Import Tool",
+  "version": "1.0",
+  "description": "Universal CSV-based bulk operations for Docebo Learning Management System",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://*.docebosaas.com/*",
+    "https://*.docebo.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Docebo Import Tool"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
